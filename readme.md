@@ -1,6 +1,8 @@
-# A simple but fast Url Shortener
-This is a simple Django project implemented to work as an efficient and high-speed URL Shortener. 
-Async tasks are handled using Celery. Furthermore, in order to optimize the response time, this project uses Redis as a cache backend. Some tiny optimizations are also performed in Views.
+# URL Shortener
+
+A Django REST API project that turns long URLs into short, shareable links. Users can register, log in, create short links with generated or custom aliases, and view their saved links. Each short link redirects visitors to the original URL.
+
+The project also provides visit analytics, including total visits, unique visitors, device types, and browsers. Celery handles background tasks, while Redis provides caching.
 
 ## Table of contents
 
@@ -12,7 +14,7 @@ Async tasks are handled using Celery. Furthermore, in order to optimize the resp
 * [Python3](https://www.python.org/)
 * [Django](https://www.djangoproject.com/)
 * [Django Rest Framework](https://www.django-rest-framework.org/)
-* [Reddis](https://redis.io/)
+* [Redis](https://redis.io/)
 * [Celery](http://www.celeryproject.org/)
 
 ## Project Overview
@@ -24,13 +26,13 @@ The project is a [Django](https://www.djangoproject.com/start/) application. It 
 #### Clone the repository
 
 ```bash
-git clone [https://gitlab.com/ehsanmqn/urlshortener](https://github.com/ehsanmqn/url-shortener)
+git clone https://github.com/Arshiya2801/url-shortener.git
 ```
 
 #### Prepare the project
 ```bash
 cd url-shortener
-virtualenv -p pyhton3 venv
+python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -50,6 +52,3 @@ celery -A UrlShortener worker -B -l info
 After running the project, it will be accessed through port 8000
 
 #### Happy coding!
-
-"# url-shortener" 
-"# url-shortener" 
