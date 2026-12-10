@@ -1,7 +1,7 @@
 from datetime import timedelta, date, datetime
 
 from django.db import transaction
-from django.http import HttpResponse
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 
 from django.apps import apps
@@ -81,7 +81,7 @@ class RetrieveUrlVisitAnalytics(generics.RetrieveAPIView):
 
     def get_queryset(self):
         UrlModel = apps.get_model('UrlShortener_urls.Url')
-        url = UrlModel.objects.get(pk=self.kwargs.get('pk'))
+        url = get_object_or_404(UrlModel, pk=self.kwargs["pk"], creator=self.request.user)
 
         days = int(self.kwargs.get('days'))
 
@@ -179,6 +179,8 @@ def RedirectToLongURL(request, hash):
     The redirect to source url function
     """
     url = get_object_or_404(Url, hash=hash)
+    if not url.url.lower().startswith(("http://", "https://")):
+        raise Http404("The destination must use HTTP or HTTPS.")
     create_url_visit_task.delay(visitor_ip=request.META.get('REMOTE_ADDR', '127.0.0.1'),
                                 visitor_name=request.user.get_username() if request.user.is_authenticated else '',
                                 is_pc=request.user_agent.is_pc,
@@ -186,6 +188,4 @@ def RedirectToLongURL(request, hash):
                                 browser=request.user_agent.browser.family,
                                 hash=hash)
 
-    response = HttpResponse("", status=status.HTTP_302_FOUND)
-    response['Location'] = url.url
-    return response
+    return HttpResponseRedirect(url.url)

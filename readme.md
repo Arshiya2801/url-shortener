@@ -37,6 +37,14 @@ The local settings use SQLite and in-memory caching, and run Celery tasks synchr
 No Redis server or worker is required in this mode; daily analytics are not scheduled automatically.
 Stop the server with Ctrl+C. The original Redis/Celery configuration remains in `UrlShortener/settings.py`.
 
+### Deploy the demo to Render
+
+Deploy this repository as a [Render Blueprint](https://render.com/docs/infrastructure-as-code).
+The Blueprint creates a Python web service and a PostgreSQL database in Singapore. Render generates the Django secret key, provides an HTTPS URL, and applies database migrations on startup.
+The deployed app starts with a separate, empty database. Create a new account on the public site to try it.
+
+The free web service sleeps after 15 minutes without traffic. The free database expires 30 days after creation. See [Render's free tier limits](https://render.com/docs/free) before sharing the demo.
+
 #### Clone the repository
 
 ```bash

@@ -1,11 +1,20 @@
 from rest_framework import serializers
 from django.conf import settings
+from django.core.validators import URLValidator
 
 from UrlShortener_urls.models import Url, Visit, Analytics
 
 class CreateShortUrlSerializer(serializers.Serializer):
-    url = serializers.CharField(max_length=settings.URL_MAX_LENGTH, required=True, allow_blank=False)
-    hash = serializers.CharField(max_length=settings.SHORTEN_MAX_LENTH, required=False, allow_blank=True)
+    url = serializers.CharField(
+        max_length=Url._meta.get_field("url").max_length,
+        validators=[URLValidator(schemes=["http", "https"])],
+    )
+    hash = serializers.RegexField(
+        regex=r"^\w+\Z",
+        max_length=settings.SHORTEN_MAX_LENTH,
+        required=False,
+        allow_blank=True,
+    )
 
 
 class UrlModelSerializer(serializers.ModelSerializer):
