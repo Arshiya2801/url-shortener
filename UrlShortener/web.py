@@ -9,7 +9,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import password_validators_help_text_html, validate_password
 from django.db import IntegrityError, transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.db.models.functions import TruncDate
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -21,6 +21,10 @@ from qrcode.image.pure import PyPNGImage
 
 from UrlShortener_auth.models import User
 from UrlShortener_urls.models import Url
+
+
+NEWEST_FIRST = ("-created_at", "-pk")
+MOST_VISITED_FIRST = ("-visit_count", *NEWEST_FIRST)
 
 
 class SignUpForm(forms.ModelForm):
@@ -119,8 +123,15 @@ def public_url(request, link):
 def visit_counts(request):
     if not request.user.is_authenticated:
         return JsonResponse({"detail": "Sign in to view visits."}, status=401)
-    counts = dict(links_with_counts(request.user).values_list("pk", "visit_count"))
-    return JsonResponse({"counts": counts})
+    links = links_with_counts(request.user)
+    ranked = request.GET.get("sort") == "visited"
+    if ranked:
+        links = links.order_by(*MOST_VISITED_FIRST)
+    counts = dict(links.values_list("pk", "visit_count"))
+    response = {"counts": counts}
+    if ranked:
+        response["order"] = list(counts)
+    return JsonResponse(response)
 
 
 @never_cache
@@ -184,7 +195,12 @@ def dashboard(request):
             request.session["new_short_link"] = link.pk
             return redirect("dashboard")
 
-    links = links_with_counts(request.user).order_by("-created_at", "-pk")
+    query = request.GET.get("q", "").strip()[:200]
+    sort = "visited" if request.GET.get("sort") == "visited" else "newest"
+    links = links_with_counts(request.user)
+    if query:
+        links = links.filter(Q(hash__icontains=query) | Q(url__icontains=query))
+    links = links.order_by(*(MOST_VISITED_FIRST if sort == "visited" else NEWEST_FIRST))
     recent_id = request.session.pop("new_short_link", None)
     recent_url = None
     for link in links:
@@ -193,5 +209,5 @@ def dashboard(request):
             recent_url = link.public_url
     return render(
         request, "shortener/dashboard.html",
-        {"form": form, "links": links, "recent_url": recent_url},
+        {"form": form, "links": links, "recent_url": recent_url, "query": query, "sort": sort},
     )

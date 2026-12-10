@@ -5,7 +5,7 @@
   <div class="page-title"><h1>My links</h1><p>Create short links and track their visits.</p></div>
   <section class="panel compose" aria-labelledby="create-title">
     <h2 id="create-title">Create a short link</h2>
-    <form method="post" class="link-form">
+    <form method="post" action="{% url 'dashboard' %}" class="link-form">
       {% csrf_token %}
       {{ form.as_div }}
       <button class="button primary">Shorten link</button>
@@ -17,10 +17,32 @@
       </div>
     {% endif %}
   </section>
-  <section class="library" aria-labelledby="links-title" data-visit-counts-url="{% url 'visit-counts' %}">
+  <section class="library" aria-labelledby="links-title" data-visit-counts-url="{% url 'visit-counts' %}{% if sort == 'visited' %}?sort=visited{% endif %}">
     <h2 id="links-title">Saved links <span class="count">{{ links|length }}</span></h2>
+    <form method="get" action="{% url 'dashboard' %}" class="link-filters" aria-label="Find and sort saved links">
+      <div>
+        <label for="link-search">Search links</label>
+        <input type="search" id="link-search" name="q" value="{{ query }}" maxlength="200" placeholder="Alias or destination URL">
+      </div>
+      <div>
+        <label for="link-sort">Sort by</label>
+        <div class="select-wrap">
+          <select id="link-sort" name="sort">
+            <option value="newest"{% if sort == 'newest' %} selected{% endif %}>Newest</option>
+            <option value="visited"{% if sort == 'visited' %} selected{% endif %}>Most visited</option>
+          </select>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button class="button quiet">Apply</button>
+        {% if query or sort == 'visited' %}
+          <a class="button quiet" href="{% url 'dashboard' %}">Reset</a>
+        {% endif %}
+      </div>
+    </form>
+    <div data-link-rows>
     {% for link in links %}
-      <article class="panel link-row">
+      <article class="panel link-row" data-link-row="{{ link.pk }}">
         <div class="link-info">
           <a href="{{ link.public_url }}" target="_blank" rel="noopener">{{ link.public_url }}</a>
           <p>{{ link.url }}</p>
@@ -33,8 +55,13 @@
         </div>
       </article>
     {% empty %}
-      <p class="panel empty">Your first short link will appear here.</p>
+      {% if query %}
+        <p class="panel empty">No saved links match “{{ query }}”.</p>
+      {% else %}
+        <p class="panel empty">Your first short link will appear here.</p>
+      {% endif %}
     {% endfor %}
+    </div>
   </section>
   <p class="sr-only" id="copy-status" aria-live="polite"></p>
 </section>
