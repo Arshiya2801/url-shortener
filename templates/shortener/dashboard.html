@@ -26,7 +26,11 @@
           <p>{{ link.url }}</p>
         </div>
         <span class="visits" data-link-id="{{ link.pk }}" aria-live="polite">{{ link.visit_count }} visit{{ link.visit_count|pluralize }}</span>
-        <button type="button" class="button quiet" data-copy="{{ link.public_url }}">Copy link</button>
+        <div class="link-actions">
+          <a class="button quiet" href="{% url 'link-analytics' link.pk %}" aria-label="Analytics for {{ link.hash }}">Analytics</a>
+          <a class="button quiet" href="{% url 'download-qr' link.pk %}" aria-label="Download QR code for {{ link.hash }}">Download QR</a>
+          <button type="button" class="button quiet" data-copy="{{ link.public_url }}">Copy link</button>
+        </div>
       </article>
     {% empty %}
       <p class="panel empty">Your first short link will appear here.</p>

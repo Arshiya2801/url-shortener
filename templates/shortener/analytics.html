@@ -1,0 +1,38 @@
+{% extends "shortener/base.html" %}
+{% block title %}Link analytics | Shortlink{% endblock %}
+{% block content %}
+<section class="workspace">
+  <div class="page-title analytics-title">
+    <a href="{% url 'dashboard' %}">Back to My links</a>
+    <h1>Link analytics</h1>
+  </div>
+  <section class="panel analytics-link" aria-label="Short link details">
+    <div class="link-info">
+      <a href="{{ short_url }}" target="_blank" rel="noopener">{{ short_url }}</a>
+      <p>{{ link.url }}</p>
+    </div>
+    <a class="button primary" href="{% url 'download-qr' link.pk %}">Download QR code</a>
+  </section>
+  <section class="panel analytics-chart" aria-labelledby="chart-title">
+    <div class="chart-heading">
+      <div>
+        <h2 id="chart-title">Visits over the last 7 days</h2>
+        <p>{{ chart.0.date|date:"M j" }} to {{ chart.6.date|date:"M j, Y" }} · {{ timezone_name }}</p>
+      </div>
+      <div class="period-total"><strong>{{ period_total }}</strong> visit{{ period_total|pluralize }} this period</div>
+    </div>
+    <ol class="chart-bars" aria-label="Daily visits">
+      {% for day in chart %}
+        <li>
+          <time datetime="{{ day.date|date:'Y-m-d' }}"><span>{{ day.date|date:"M" }}</span> {{ day.date|date:"j" }}</time>
+          <div class="bar-track{% if forloop.last %} bar-today{% endif %}" aria-hidden="true">
+            <div class="bar-fill" style="height: {{ day.height }}%"></div>
+          </div>
+          <span class="bar-count">{{ day.count }}<span class="sr-only"> visit{{ day.count|pluralize }}</span></span>
+        </li>
+      {% endfor %}
+    </ol>
+    <p class="lifetime-total">{{ link.visit_count }} visit{{ link.visit_count|pluralize }} since this link was created.</p>
+  </section>
+</section>
+{% endblock %}

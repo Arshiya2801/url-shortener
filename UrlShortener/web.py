@@ -1,5 +1,8 @@
 import re
+from datetime import datetime, time, timedelta
+from io import BytesIO
 
+import qrcode
 from django import forms
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -7,11 +10,14 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import password_validators_help_text_html, validate_password
 from django.db import IntegrityError, transaction
 from django.db.models import Count
-from django.http import JsonResponse
-from django.shortcuts import redirect, render
+from django.db.models.functions import TruncDate
+from django.http import FileResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
+from qrcode.image.pure import PyPNGImage
 
 from UrlShortener_auth.models import User
 from UrlShortener_urls.models import Url
@@ -101,6 +107,13 @@ def links_with_counts(user):
     return Url.objects.filter(creator=user).annotate(visit_count=Count("visits"))
 
 
+def public_url(request, link):
+    if not re.fullmatch(r"\w+", link.hash):
+        return link.shorten_url
+    path = reverse("redirect-to-source-url", kwargs={"hash": link.hash})
+    return request.build_absolute_uri(path)
+
+
 @never_cache
 @require_GET
 def visit_counts(request):
@@ -108,6 +121,49 @@ def visit_counts(request):
         return JsonResponse({"detail": "Sign in to view visits."}, status=401)
     counts = dict(links_with_counts(request.user).values_list("pk", "visit_count"))
     return JsonResponse({"counts": counts})
+
+
+@never_cache
+@login_required(login_url="web-login")
+@require_GET
+def link_analytics(request, pk):
+    link = get_object_or_404(links_with_counts(request.user), pk=pk)
+    local_zone = timezone.get_current_timezone()
+    today = timezone.localdate(timezone=local_zone)
+    days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+    start = datetime.combine(days[0], time.min, tzinfo=local_zone)
+    end = datetime.combine(today + timedelta(days=1), time.min, tzinfo=local_zone)
+    visits_by_day = dict(
+        link.visits.filter(created_at__gte=start, created_at__lt=end)
+        .annotate(day=TruncDate("created_at", tzinfo=local_zone))
+        .values("day")
+        .annotate(total=Count("pk"))
+        .values_list("day", "total")
+    )
+    peak = max(visits_by_day.values(), default=1)
+    chart = [
+        {"date": day, "count": visits_by_day.get(day, 0), "height": 100 * visits_by_day.get(day, 0) // peak}
+        for day in days
+    ]
+    return render(request, "shortener/analytics.html", {
+        "link": link,
+        "short_url": public_url(request, link),
+        "chart": chart,
+        "period_total": sum(visits_by_day.values()),
+        "timezone_name": timezone.get_current_timezone_name(),
+    })
+
+
+@never_cache
+@login_required(login_url="web-login")
+@require_GET
+def download_qr(request, pk):
+    link = get_object_or_404(Url, pk=pk, creator=request.user)
+    image = qrcode.make(public_url(request, link), image_factory=PyPNGImage)
+    image_file = BytesIO()
+    image.save(image_file)
+    image_file.seek(0)
+    return FileResponse(image_file, as_attachment=True, filename=f"shortlink-{link.pk}.png", content_type="image/png")
 
 
 @login_required(login_url="web-login")
@@ -132,11 +188,7 @@ def dashboard(request):
     recent_id = request.session.pop("new_short_link", None)
     recent_url = None
     for link in links:
-        if re.fullmatch(r"\w+", link.hash):
-            path = reverse("redirect-to-source-url", kwargs={"hash": link.hash})
-            link.public_url = request.build_absolute_uri(path)
-        else:
-            link.public_url = link.shorten_url
+        link.public_url = public_url(request, link)
         if link.pk == recent_id:
             recent_url = link.public_url
     return render(

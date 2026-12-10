@@ -37,6 +37,8 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(next_page='web-home'), name='web-logout'),
     path('links/', web.dashboard, name='dashboard'),
     path('links/visit-counts/', web.visit_counts, name='visit-counts'),
+    path('links/<int:pk>/analytics/', web.link_analytics, name='link-analytics'),
+    path('links/<int:pk>/qr/', web.download_qr, name='download-qr'),
     path('admin/', admin.site.urls),
 
     path('api/', include(api_patterns)),
