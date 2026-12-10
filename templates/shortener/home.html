@@ -1,10 +1,16 @@
 {% extends "shortener/base.html" %}
+{% block title %}Shortlink | URL Shortener{% endblock %}
 {% block content %}
-<section class="hero">
+<section class="hero" aria-labelledby="home-title">
   <div>
-    <h1>Short links.<br><span>Simple sharing.</span></h1>
-    <p>Create memorable links, keep them in one place, and see how many visits each one gets.</p>
-    <a class="button primary" href="{% url 'web-signup' %}">Create an account</a>
+    <h1 id="home-title">Short links.<br><span>Simple sharing.</span></h1>
+    <p>Shortlink turns long URLs into short, shareable links. Create a link, give it a name, and see how often people open it.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="{% url 'dashboard' %}">View my links</a>
+      {% if not user.is_authenticated %}
+        <a class="button quiet" href="{% url 'web-signup' %}">Create an account</a>
+      {% endif %}
+    </div>
   </div>
   <div class="example panel" aria-label="Example of a shortened link">
     <p class="label">Original URL</p>
@@ -12,6 +18,23 @@
     <div class="connector" aria-hidden="true"></div>
     <p class="label">Short link</p>
     <p class="sample short">/r/getting_started/</p>
+  </div>
+</section>
+<section class="features" aria-labelledby="features-title">
+  <h2 id="features-title">What you can do</h2>
+  <div class="feature-grid">
+    <article class="panel feature">
+      <h3>Shorten any web link</h3>
+      <p>Paste an address and get a short link you can copy and share.</p>
+    </article>
+    <article class="panel feature">
+      <h3>Choose a custom alias</h3>
+      <p>Use a name people can recognize, or let Shortlink generate one for you.</p>
+    </article>
+    <article class="panel feature">
+      <h3>Track visits live</h3>
+      <p>See visit counts update in My links while the dashboard is open.</p>
+    </article>
   </div>
 </section>
 {% endblock %}

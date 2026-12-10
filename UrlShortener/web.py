@@ -7,9 +7,11 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import password_validators_help_text_html, validate_password
 from django.db import IntegrityError, transaction
 from django.db.models import Count
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
 
 from UrlShortener_auth.models import User
 from UrlShortener_urls.models import Url
@@ -92,9 +94,20 @@ def signup(request):
 
 
 def home(request):
-    if request.user.is_authenticated:
-        return redirect("dashboard")
     return render(request, "shortener/home.html")
+
+
+def links_with_counts(user):
+    return Url.objects.filter(creator=user).annotate(visit_count=Count("visits"))
+
+
+@never_cache
+@require_GET
+def visit_counts(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"detail": "Sign in to view visits."}, status=401)
+    counts = dict(links_with_counts(request.user).values_list("pk", "visit_count"))
+    return JsonResponse({"counts": counts})
 
 
 @login_required(login_url="web-login")
@@ -115,11 +128,7 @@ def dashboard(request):
             request.session["new_short_link"] = link.pk
             return redirect("dashboard")
 
-    links = (
-        Url.objects.filter(creator=request.user)
-        .annotate(visit_count=Count("visits"))
-        .order_by("-created_at", "-pk")
-    )
+    links = links_with_counts(request.user).order_by("-created_at", "-pk")
     recent_id = request.session.pop("new_short_link", None)
     recent_url = None
     for link in links:

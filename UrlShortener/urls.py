@@ -36,6 +36,7 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(form_class=web.SignInForm, next_page='dashboard', redirect_authenticated_user=True), name='web-login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='web-home'), name='web-logout'),
     path('links/', web.dashboard, name='dashboard'),
+    path('links/visit-counts/', web.visit_counts, name='visit-counts'),
     path('admin/', admin.site.urls),
 
     path('api/', include(api_patterns)),

@@ -17,7 +17,7 @@
       </div>
     {% endif %}
   </section>
-  <section class="library" aria-labelledby="links-title">
+  <section class="library" aria-labelledby="links-title" data-visit-counts-url="{% url 'visit-counts' %}">
     <h2 id="links-title">Saved links <span class="count">{{ links|length }}</span></h2>
     {% for link in links %}
       <article class="panel link-row">
@@ -25,7 +25,7 @@
           <a href="{{ link.public_url }}" target="_blank" rel="noopener">{{ link.public_url }}</a>
           <p>{{ link.url }}</p>
         </div>
-        <span class="visits">{{ link.visit_count }} visit{{ link.visit_count|pluralize }}</span>
+        <span class="visits" data-link-id="{{ link.pk }}" aria-live="polite">{{ link.visit_count }} visit{{ link.visit_count|pluralize }}</span>
         <button type="button" class="button quiet" data-copy="{{ link.public_url }}">Copy link</button>
       </article>
     {% empty %}
