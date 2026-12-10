@@ -2,6 +2,7 @@ from datetime import timedelta, date, datetime
 
 from django.db import transaction
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 
 from django.apps import apps
 from django.db.models import Sum, Count, Q
@@ -177,13 +178,14 @@ def RedirectToLongURL(request, hash):
     """
     The redirect to source url function
     """
-    create_url_visit_task.delay(visitor_ip=request.META['REMOTE_ADDR'],
-                                visitor_name=request.META['USERNAME'],
+    url = get_object_or_404(Url, hash=hash)
+    create_url_visit_task.delay(visitor_ip=request.META.get('REMOTE_ADDR', '127.0.0.1'),
+                                visitor_name=request.user.get_username() if request.user.is_authenticated else '',
                                 is_pc=request.user_agent.is_pc,
                                 is_mobile=(request.user_agent.is_mobile | request.user_agent.is_tablet | request.user_agent.is_touch_capable),
                                 browser=request.user_agent.browser.family,
                                 hash=hash)
 
     response = HttpResponse("", status=status.HTTP_302_FOUND)
-    response['Location'] = Url.get_source_url_with_hash(hash=hash)
+    response['Location'] = url.url
     return response

@@ -1,0 +1,17 @@
+{% extends "shortener/base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Short links.<br><span>Simple sharing.</span></h1>
+    <p>Create memorable links, keep them in one place, and see how many visits each one gets.</p>
+    <a class="button primary" href="{% url 'web-signup' %}">Create an account</a>
+  </div>
+  <div class="example panel" aria-label="Example of a shortened link">
+    <p class="label">Original URL</p>
+    <p class="sample long">example.com/resources/guides/getting-started</p>
+    <div class="connector" aria-hidden="true"></div>
+    <p class="label">Short link</p>
+    <p class="sample short">/r/getting_started/</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "shortener/base.html" %}
+{% block title %}My links | Shortlink{% endblock %}
+{% block content %}
+<section class="workspace">
+  <div class="page-title"><h1>My links</h1><p>Create short links and track their visits.</p></div>
+  <section class="panel compose" aria-labelledby="create-title">
+    <h2 id="create-title">Create a short link</h2>
+    <form method="post" class="link-form">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="button primary">Shorten link</button>
+    </form>
+    {% if recent_url %}
+      <div class="result">
+        <div><strong>Your link is ready</strong><br><a href="{{ recent_url }}" target="_blank" rel="noopener">{{ recent_url }}</a></div>
+        <button type="button" class="button quiet" data-copy="{{ recent_url }}">Copy link</button>
+      </div>
+    {% endif %}
+  </section>
+  <section class="library" aria-labelledby="links-title">
+    <h2 id="links-title">Saved links <span class="count">{{ links|length }}</span></h2>
+    {% for link in links %}
+      <article class="panel link-row">
+        <div class="link-info">
+          <a href="{{ link.public_url }}" target="_blank" rel="noopener">{{ link.public_url }}</a>
+          <p>{{ link.url }}</p>
+        </div>
+        <span class="visits">{{ link.visit_count }} visit{{ link.visit_count|pluralize }}</span>
+        <button type="button" class="button quiet" data-copy="{{ link.public_url }}">Copy link</button>
+      </article>
+    {% empty %}
+      <p class="panel empty">Your first short link will appear here.</p>
+    {% endfor %}
+  </section>
+  <p class="sr-only" id="copy-status" aria-live="polite"></p>
+</section>
+{% endblock %}

@@ -1,5 +1,5 @@
 from rest_framework.exceptions import ValidationError, NotFound
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 from UrlShortener_urls.models import Url, Visit
 

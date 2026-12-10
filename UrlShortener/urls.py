@@ -1,6 +1,8 @@
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import path, include, re_path
-from django.conf.urls import url
+
+from UrlShortener import web
 
 from UrlShortener_auth.views import Register, Login
 from UrlShortener_urls.views import UrlView, RedirectToLongURL, RetrieveUrlVisitAnalytics
@@ -16,7 +18,7 @@ auth_patterns = [
 
 url_patterns = [
     path('', UrlView.as_view(), name='url-view'),
-    url(r'^(?P<pk>\d+)/analytics/(?P<days>\d+)/$', RetrieveUrlVisitAnalytics.as_view(), name='retrieve-url-analytics'),
+    re_path(r'^(?P<pk>\d+)/analytics/(?P<days>\d+)/$', RetrieveUrlVisitAnalytics.as_view(), name='retrieve-url-analytics'),
 ]
 
 version1_patterns = [
@@ -29,6 +31,11 @@ api_patterns = [
 ]
 
 urlpatterns = [
+    path('', web.home, name='web-home'),
+    path('signup/', web.signup, name='web-signup'),
+    path('login/', auth_views.LoginView.as_view(form_class=web.SignInForm, next_page='dashboard', redirect_authenticated_user=True), name='web-login'),
+    path('logout/', auth_views.LogoutView.as_view(next_page='web-home'), name='web-logout'),
+    path('links/', web.dashboard, name='dashboard'),
     path('admin/', admin.site.urls),
 
     path('api/', include(api_patterns)),

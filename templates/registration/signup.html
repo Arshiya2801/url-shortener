@@ -1,0 +1,13 @@
+{% extends "shortener/base.html" %}
+{% block title %}Create account | Shortlink{% endblock %}
+{% block content %}
+<section class="auth panel">
+  <h1>Create an account</h1>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button class="button primary">Create account</button>
+  </form>
+  <p>Already have an account? <a href="{% url 'web-login' %}">Sign in</a></p>
+</section>
+{% endblock %}

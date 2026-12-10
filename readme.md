@@ -23,6 +23,20 @@ The project is a [Django](https://www.djangoproject.com/start/) application. It 
 
 ## Getting started
 
+### Run directly in Windows Command Prompt (no Docker)
+
+```bat
+python -m venv venv
+venv\Scripts\python.exe -m pip install -r requirements.txt
+run.cmd
+```
+
+Open http://127.0.0.1:8000/ to sign in or create an account, shorten a URL, and see your saved links and visit counts.
+The REST API is also available at `/api/v1/`.
+The local settings use SQLite and in-memory caching, and run Celery tasks synchronously.
+No Redis server or worker is required in this mode; daily analytics are not scheduled automatically.
+Stop the server with Ctrl+C. The original Redis/Celery configuration remains in `UrlShortener/settings.py`.
+
 #### Clone the repository
 
 ```bash

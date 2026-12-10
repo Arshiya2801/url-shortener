@@ -1,7 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.validators import UnicodeUsernameValidator, ASCIIUsernameValidator
-from django.utils import six
 from django.apps import apps
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -13,7 +12,7 @@ from UrlShortener.settings import USERNAME_MAX_LENGTH
 class User(AbstractUser):
     name = models.CharField(blank=False, null=False, max_length=100)
     email = models.EmailField('email address', unique=True, null=False, blank=False)
-    username_validator = UnicodeUsernameValidator() if six.PY3 else ASCIIUsernameValidator()
+    username_validator = UnicodeUsernameValidator()
 
     username = models.CharField(
         blank=False,
@@ -29,9 +28,8 @@ class User(AbstractUser):
     )
 
     phone = models.CharField(
-        default='',
         blank=True,
-        null=False,
+        null=True,
         max_length=11,
         unique=True,
     )
@@ -61,7 +59,7 @@ class User(AbstractUser):
             cls.objects.get(phone=phone)
             return True
         except User.DoesNotExist:
-            return Falsee
+            return False
 
     def _reset_auth_token(self):
         self.auth_token.delete()

@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shortlink{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'shortener/site.css' %}">
+  <script src="{% static 'shortener/site.js' %}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="{% url 'web-home' %}"><span class="mark" aria-hidden="true">s.</span> Shortlink</a>
+      <nav aria-label="Account">
+        {% if user.is_authenticated %}
+          <span class="email">{{ user.email }}</span>
+          <form method="post" action="{% url 'web-logout' %}">{% csrf_token %}<button class="button quiet">Sign out</button></form>
+        {% else %}
+          <a class="button quiet" href="{% url 'web-login' %}">Sign in</a>
+          <a class="button primary" href="{% url 'web-signup' %}">Create account</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">{% block content %}{% endblock %}</main>
+</body>
+</html>

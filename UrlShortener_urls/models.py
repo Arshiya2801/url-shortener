@@ -17,9 +17,7 @@ class Url(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        index_together = [
-            ('creator', 'uuid'),
-        ]
+        indexes = [models.Index(fields=['creator', 'uuid'])]
 
         verbose_name = ('url')
         verbose_name_plural = ('urls')
@@ -43,7 +41,7 @@ class Url(models.Model):
         if hash:
             new_url.hash = hash
         else:
-            new_url.hash = str(Hashids().encrypt(new_url.pk))
+            new_url.hash = Hashids().encode(new_url.pk)
 
         new_url.shorten_url = settings.BASE_URL + settings.SHORT_URL_PREFIX + new_url.hash
 
